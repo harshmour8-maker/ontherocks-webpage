@@ -41,7 +41,8 @@ const wa=t=>`https://wa.me/${WA}?text=${encodeURIComponent(t)}`;
 $('#bulkWa').href=wa('Hi On The Rocks, I would like a bulk quote.');$('#bulkWa').target='_blank';
 $('#waL').href=wa('Hi On The Rocks!');
 function save(){try{localStorage.setItem('otrcart',JSON.stringify(cart))}catch(e){}}
-function render(){
+var _otrPrev=null;
+function render(){try{if(_otrPrev&&window.otrTrack){for(const k in cart){const d=(cart[k]||0)-(_otrPrev[k]||0);if(d>0)otrTrack('add',{id:k,q:d})}}_otrPrev={...cart}}catch(e){}
   const ids=Object.keys(cart).filter(k=>cart[k]>0&&find(k));let t=0,c=0;
   $('#items').innerHTML=ids.length?ids.map(k=>{const x=find(k),q=cart[k];t+=x.p*q;c+=q;return `<div class="it"><div><b>${x.n}</b><small>${R(x.p)} ${x.u||'each'}</small><button type="button" class="rm" data-rm="${k}" aria-label="Remove ${x.n} from cart">Remove</button>${q>maxQty(k)?`<small class="warn">${maxQty(k)>0?'Only '+maxQty(k)+' left':'Sold out – please remove'}</small>`:''}</div><div class="qty"><button data-c="${k}" data-d="-1" aria-label="Less">−</button><span>${q}</span><button data-c="${k}" data-d="1" aria-label="More">+</button></div></div>`}).join(''):'<p class="empty">Your cart is empty.</p>';
   const dl=fee(t),ds=discountFor(t),gt=t-ds+dl;$('#sub').textContent=R(t);$('#discRow').hidden=!ds;$('#discL').textContent=`Discount ${DELIVERY.discountPct}%`;$('#disc').textContent='−'+R(ds);$('#dlv').innerHTML=!ids.length?R(0):dl?R(dl):'<span class="free">FREE</span>';$('#tot').textContent=R(gt);const fh=$('#freeHint');fh.hidden=!ids.length;fh.classList.toggle('got',!dl);if(dl){fh.innerHTML=`<span>Add ${R(DELIVERY.freeFrom-t)} more for free delivery</span><button type="button" id="addFree" data-n="1">Add 1 Pack</button>`}else if(ds)fh.textContent=`🎉 Free delivery and ${DELIVERY.discountPct}% off`;else if(DELIVERY.discountPct>0)fh.innerHTML=`<span>✓ Free delivery. Add ${R(DELIVERY.discountFrom-t)} more for ${DELIVERY.discountPct}% off</span>`;else fh.textContent='🎉 You get free delivery';$('#cc').textContent=c;syncBar(c,gt);const over=ids.some(k=>cart[k]>maxQty(k));$('#place').disabled=$('#pay').disabled=!ids.length||over;$('#pay').textContent=ids.length?'Pay '+R(gt)+' securely':'Pay online';save();syncCards();
@@ -98,7 +99,7 @@ $('#pay').onclick=async()=>{
   if(!window.Razorpay){err('Payment is still loading. Check your connection and try again.');return}
   busy(true);
   try{
-    const o=await api('create-order',{items:lineItems(),customer:c,slot:{date:SLOT.date,hour:SLOT.hour}});
+    const o=await api('create-order',{items:lineItems(),customer:c,slot:{date:SLOT.date,hour:SLOT.hour},vid:window.otrVid||''});
     const rzp=new Razorpay({
       key:o.keyId,order_id:o.orderId,amount:o.amount,currency:'INR',
       name:'On The Rocks',description:'Order '+o.ref,
