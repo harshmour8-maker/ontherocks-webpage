@@ -10,6 +10,7 @@ const { reduceStock, unpackCart } = require('./_stock');
 const { bill, money, fyLabel, invoicePrefix, invoiceUrl, invoiceSig, siteBase, receiptEmailHtml } = require('./_bill');
 const { invoiceNumberFor } = require('./_counter');
 const { saveOrder, firstTime } = require('./_orders');
+const { safeLog } = require('./_analytics');
 
 module.exports = handler(async (body, req) => {
   const orderId = String(body.razorpay_order_id || '');
@@ -70,6 +71,7 @@ module.exports = handler(async (body, req) => {
     n.email && n.email !== '-' ? emailCustomer(n.email, `${thanks} – Invoice ${invoiceNo}`, custText,
       receiptEmailHtml({ ...receipt, intro: custIntro }), 'ORDER') : null,
     reduceStock(ref, cart.map(i => ({ id: i.id, qty: i.qty }))),
+    safeLog({ t: 'buy', v: n.vid && n.vid !== '-' ? n.vid : '', ref, total: b.total }),
     saveOrder({
       ref, invoiceNo, date: when.toISOString(), status: 'Paid online', paymentId,
       name: n.name, phone: n.phone, email: n.email, address: n.address, mapAddress: n.map_address, map,

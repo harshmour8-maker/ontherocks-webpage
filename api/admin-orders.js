@@ -1,11 +1,13 @@
 // POST /api/admin-orders  — used only by the private /admin page.
 //   { key, action:'list', from, to }            → orders between two dates (ms), newest first
 //   { key, action:'fulfilment', ref, value }    → set New / Out for delivery / Delivered / Cancelled
+//   { key, action:'analytics', from, to }        → site analytics for the period (see api/_analytics.js)
 // key must equal ADMIN_PASSWORD (set it in Vercel). Wrong keys are slowed down to stop guessing.
 const crypto = require('crypto');
 const { handler, HttpError, env } = require('./_lib');
 const { counterReady } = require('./_counter');
 const { listOrders, setFulfilment, FULFILMENT } = require('./_orders');
+const { summary } = require('./_analytics');
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -26,6 +28,12 @@ module.exports = handler(async body => {
     const o = await setFulfilment(String(body.ref || ''), body.value);
     if (!o) throw new HttpError(404, 'Order not found.');
     return { ok: true, order: o };
+  }
+
+  if (body.action === 'analytics') {
+    const to = Math.min(Number(body.to) || Date.now(), Date.now());
+    const from = Math.max(Number(body.from) || to - 7 * 86400e3, to - 400 * 86400e3);
+    return { ok: true, analytics: await summary(from, to) };
   }
 
   const to = Number(body.to) || Date.now();

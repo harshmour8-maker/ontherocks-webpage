@@ -179,3 +179,12 @@ The cart shows "Add ₹X more for free delivery" with a one-tap "Add 1 Pack" but
 
 Images live in /img as separate files (the homepage used to carry them inside index.html). To change a product
 photo, replace the file in /img with one of the same name.
+
+## Site analytics (admin → Site analytics)
+- Every page loads `assets/a.js`, which sends page views and add-to-cart taps to `/api/track`. Checkout and payment are recorded by `api/create-order.js` and `api/verify-payment.js`.
+- Data is stored in the same Upstash Redis database as orders (`an:YYYY-MM-DD` lists, India time) and deleted automatically after 400 days. Nothing extra to set up.
+- Visitors get a random ID in their own browser (no cookies, no names). Bots and automated browsers are ignored. Any device where you log in to /admin stops being counted.
+- Repeat visitor = came back for a 2nd or later visit (30+ minutes after their last activity).
+- "Started checkout but didn't pay" lists the name and phone the customer typed, so you can follow up.
+- City comes from Vercel's location headers, so it only appears on the live site.
+- Traffic source: add `?utm_source=instagram` (or `whatsapp`, `google`…) to links you share to see exactly which posts bring visitors.

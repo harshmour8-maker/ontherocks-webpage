@@ -18,6 +18,19 @@ async function redis(...cmd) {
   return j.result;
 }
 
+// Several commands in one request (used by site analytics). Returns each command's result.
+async function pipeline(cmds) {
+  if (!cmds.length) return [];
+  const r = await fetch(url() + '/pipeline', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + token(), 'Content-Type': 'application/json' },
+    body: JSON.stringify(cmds),
+  });
+  const j = await r.json().catch(() => null);
+  if (!r.ok || !Array.isArray(j)) throw new Error('Upstash pipeline: ' + r.status);
+  return j.map(x => (x && x.error ? null : x && x.result));
+}
+
 // Returns the invoice number for a Razorpay order. Asking again for the same order returns the same number,
 // even if two confirmations arrive at the same moment (the first one reserves the order, the other waits),
 // so numbers never repeat and never skip.
@@ -47,4 +60,4 @@ async function invoiceNumberFor(orderId, prefix, fy) {
   }
 }
 
-module.exports = { invoiceNumberFor, counterReady, redis };
+module.exports = { invoiceNumberFor, counterReady, redis, pipeline };

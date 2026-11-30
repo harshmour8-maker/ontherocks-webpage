@@ -67,6 +67,50 @@ td select.New{font-weight:700}
 #newBanner{position:fixed;top:12px;left:50%;transform:translate(-50%,-140%);transition:transform .3s;z-index:50;background:#0a7d32;color:#fff;padding:14px 18px;font-weight:800;max-width:calc(100% - 24px);box-shadow:0 10px 30px rgba(0,0,0,.25);cursor:pointer}
 #newBanner.on{transform:translate(-50%,0)}
 tr.fresh td{background:#eaf6ee}
+.tabs{display:flex;gap:0;margin:0 0 14px;border:2px solid var(--k);background:var(--w);width:max-content;max-width:100%}
+.tabs button{border:0;background:none;padding:11px 18px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:12px;cursor:pointer}
+.tabs button.on{background:var(--k);color:var(--w)}
+.sbar{grid-template-columns:minmax(160px,220px) auto 1fr}
+.sbar .acts{grid-column:auto}
+.live{justify-self:end;align-self:center;font-weight:800;font-size:13px}
+.live i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--grn);margin-right:7px;vertical-align:1px}
+.snote{margin:10px 0 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:14px 0}
+.kpis div{background:var(--w);border:2px solid var(--k);padding:12px 14px}
+.kpis span{display:block;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--g)}
+.kpis b{display:block;font-size:26px;font-weight:900;line-height:1.15;margin-top:2px}
+.kpis small{display:block;font-size:12px;color:var(--g);margin-top:2px}
+.kpis .dark{background:var(--k);color:var(--w)}.kpis .dark span,.kpis .dark small{color:#bbb}
+.panel{background:var(--w);border:2px solid var(--k);padding:16px;margin:0 0 12px}
+.panel h3{font-size:13px;font-weight:900;text-transform:uppercase;letter-spacing:.06em;margin:0 0 12px}
+.panel p.empty{color:var(--g)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.grid2 .panel{margin:0}
+.fun{display:grid;gap:8px}
+.fun .r{display:grid;grid-template-columns:170px 1fr 120px;gap:12px;align-items:center}
+.fun .r span{font-weight:700}
+.fun .t{background:var(--l);height:26px;position:relative}
+.fun .t i{position:absolute;inset:0 auto 0 0;background:var(--k)}
+.fun .r b{text-align:right;white-space:nowrap}.fun .r b small{color:var(--g);font-weight:600;margin-left:6px}
+.fun .drop{font-size:12px;color:var(--red);font-weight:700;padding-left:182px}
+.days{display:flex;align-items:flex-end;justify-content:space-between;gap:3px;height:190px;padding-top:22px;overflow-x:auto}
+.days .d{flex:1 0 14px;max-width:56px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;min-width:14px}
+.days .d .v{width:100%;background:#bdbdbd;position:relative}
+.days .d .v .nw{position:absolute;left:0;right:0;bottom:0;background:var(--k)}
+.days .d .o{font-size:11px;font-weight:800;color:var(--grn);white-space:nowrap;margin-bottom:3px;min-height:14px}
+.days .d em{font-style:normal;font-size:10px;color:var(--g);margin-top:4px;white-space:nowrap}
+.legend{display:flex;gap:16px;font-size:12px;color:var(--g);margin-top:10px;flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px}
+.lst{display:grid;gap:7px}
+.lst .r{display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:10px;align-items:center;font-size:13px}
+.lst .r .nm{position:relative;padding:5px 8px;z-index:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lst .r .nm i{position:absolute;inset:0 auto 0 0;background:#e6e6e6;z-index:-1}
+.lst .r b{text-align:right}
+.hrs{display:flex;align-items:flex-end;gap:2px;height:110px}
+.hrs div{flex:1;background:var(--k);min-height:2px}
+.hrl{display:flex;justify-content:space-between;font-size:10px;color:var(--g);margin-top:4px}
+.ab table{min-width:720px}
+@media(max-width:700px){.sbar{grid-template-columns:1fr auto}.live{grid-column:1/-1;justify-self:start}.fun .r{grid-template-columns:110px 1fr 90px}.fun .drop{padding-left:0}}
 @media(max-width:760px){
   main{padding:12px}
   .bar .acts{grid-column:1/-1}
@@ -86,7 +130,7 @@ tr.fresh td{background:#eaf6ee}
 </style>
 </head>
 <body>
-<header><div><b>On The Rocks</b><small>Order history</small></div><button id="out" hidden>Log out</button></header>
+<header><div><b>On The Rocks</b><small>Admin</small></div><button id="out" hidden>Log out</button></header>
 <main>
   <form id="login" class="card" autocomplete="on">
     <h1>Admin login</h1>
@@ -98,6 +142,8 @@ tr.fresh td{background:#eaf6ee}
   </form>
 
   <section id="app" hidden>
+    <nav class="tabs" role="tablist"><button type="button" role="tab" data-tab="orders" class="on" aria-selected="true">Orders</button><button type="button" role="tab" data-tab="stats" aria-selected="false">Site analytics</button></nav>
+    <div id="tabOrders">
     <div class="card bar">
       <label>Period<select id="period">
         <option value="today">Today</option><option value="month" selected>This month</option><option value="last">Last month</option>
@@ -116,6 +162,20 @@ tr.fresh td{background:#eaf6ee}
     <p class="note">Totals count <b>paid online</b> orders in this period that are not Cancelled. Use them for your GST return (taxable value, CGST, SGST).</p>
     <p class="msg" id="amsg"></p>
     <div class="tw"><table><thead><tr><th>Date</th><th>Invoice / order</th><th>Customer</th><th>Delivery slot &amp; address</th><th>Items</th><th class="n">Total</th><th>Payment</th><th>Delivery status</th><th>Links</th></tr></thead><tbody id="rows"></tbody></table></div>
+  </div>
+
+    <div id="tabStats" hidden>
+      <div class="card bar sbar">
+        <label>Period<select id="speriod">
+          <option value="today">Today</option><option value="yday">Yesterday</option><option value="7" selected>Last 7 days</option>
+          <option value="30">Last 30 days</option><option value="month">This month</option><option value="90">Last 90 days</option></select></label>
+        <div class="acts"><button class="btn o" id="srefresh" type="button">Refresh</button></div>
+        <div class="live" id="live"></div>
+      </div>
+      <p class="note snote" id="snote"></p>
+      <p class="msg" id="smsg"></p>
+      <div id="stats"></div>
+    </div>
   </section>
 </main>
 <div id="toast"></div>
@@ -242,7 +302,7 @@ async function poll(){
     AL.fresh=new Set(fresh.map(x=>x.ref));await load();
   }catch(e){}
 }
-function startPoll(){clearInterval(AL.timer);AL.seen=null;poll();AL.timer=setInterval(poll,30000)}
+function startPoll(){try{localStorage.setItem('otr_notrack','1')}catch(e){}clearInterval(AL.timer);AL.seen=null;poll();AL.timer=setInterval(poll,30000)}
 function stopPoll(){clearInterval(AL.timer);AL.timer=0;AL.seen=null}
 $('#alOn').onclick=async()=>{
   if(alertsOn()){try{localStorage.removeItem('otrAlerts')}catch(e){}alUi();return}
@@ -257,6 +317,67 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){AL.count=
 document.addEventListener('pointerdown',()=>{if(alertsOn()&&AL.ctx&&AL.ctx.state==='suspended')AL.ctx.resume()},{passive:true});
 if('serviceWorker' in navigator&&alertsOn())navigator.serviceWorker.register('/admin-sw.js',{scope:'/admin'}).then(r=>AL.sw=r).catch(()=>{});
 alUi();
+
+/* ---- Site analytics tab ---- */
+const IST_DAY=ms=>new Date(ms+5.5*3600e3).toISOString().slice(0,10);
+const dayStart=d=>Date.parse(d+'T00:00:00+05:30');
+function sRange(v){const now=Date.now(),today=dayStart(IST_DAY(now));
+  if(v==='today')return[today,now];if(v==='yday')return[today-86400e3,today-1];
+  if(v==='month')return[dayStart(IST_DAY(now).slice(0,8)+'01'),now];
+  return[today-(Number(v)-1)*86400e3,now]}
+const pct=(a,b)=>b?Math.round(a/b*100)+'%':'–';
+const num=n=>Number(n||0).toLocaleString('en-IN');
+function list(rows,empty,extra){if(!rows||!rows.length)return`<p class="empty">${empty}</p>`;const mx=Math.max(...rows.map(r=>r.count))||1;
+  return`<div class="lst">${rows.map(r=>`<div class="r"><div class="nm"><i style="width:${Math.round(r.count/mx*100)}%"></i>${esc(r.name)}${extra?extra(r):''}</div><b>${num(r.count)}</b></div>`).join('')}</div>`}
+let STAB='orders';
+function showTab(t){STAB=t;document.querySelectorAll('.tabs button').forEach(b=>{const on=b.dataset.tab===t;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
+  $('#tabOrders').hidden=t!=='orders';$('#tabStats').hidden=t!=='stats';document.title=(t==='stats'?'Site analytics':'Orders')+' – On The Rocks admin';if(t==='stats')loadStats()}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+$('#speriod').onchange=()=>loadStats();$('#srefresh').onclick=()=>loadStats();
+async function loadStats(){
+  $('#smsg').textContent='';$('#stats').style.opacity=.5;
+  try{const[from,to]=sRange($('#speriod').value);const j=await call({action:'analytics',from,to});drawStats(j.analytics)}
+  catch(e){$('#smsg').textContent=e.message||'Could not load analytics'}
+  finally{$('#stats').style.opacity=1}}
+function drawStats(a){
+  $('#live').innerHTML=`<i></i>${num(a.liveNow)} on the site now`;
+  $('#snote').innerHTML=(a.firstTs?`Counting since ${new Date(a.firstTs).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})} in this period. `:'')+'Your own visits from devices where you have logged in here are not counted.';
+  if(!a.events){$('#stats').innerHTML=`<div class="panel"><h3>No visits recorded yet</h3><p class="empty">Visits start counting as soon as the new website files are live. Open your website on a phone that you haven't used for this admin page, then refresh this tab.</p></div>`;return}
+  const f=a.funnel;
+  const k=(lab,val,sub,cls)=>`<div class="${cls||''}"><span>${lab}</span><b>${val}</b>${sub?`<small>${sub}</small>`:''}</div>`;
+  const kpis=`<div class="kpis">
+    ${k('Visitors',num(a.visitors),`${num(a.sessions)} visits · ${a.viewsPerVisit} pages per visit`,'dark')}
+    ${k('New visitors',num(a.newVisitors),'first visit ever')}
+    ${k('Repeat visitors',num(a.returningVisitors),pct(a.returningVisitors,a.visitors)+' came back again')}
+    ${k('Page views',num(a.views))}
+    ${k('Added to cart',num(f.addedToCart),pct(f.addedToCart,a.visitors)+' of visitors')}
+    ${k('Added to cart, not ordered',num(a.addedNotOrdered),a.cartAbandonRate+'% of carts left')}
+    ${k('Started checkout',num(f.startedCheckout),'clicked Pay')}
+    ${k('Orders (paid online)',num(a.orders),'conversion '+a.conversionRate+'%','dark')}
+    ${k('Sales from website',inr(a.revenue),'average order '+inr(a.avgOrder))}
+  </div>`;
+  const steps=[['Visited',f.visitors],['Added to cart',f.addedToCart],['Started checkout',f.startedCheckout],['Paid',f.ordered]];
+  const fun=`<div class="panel"><h3>From visit to order</h3><div class="fun">${steps.map((s,i)=>{const w=f.visitors?Math.max(s[1]/f.visitors*100,s[1]?1.5:0):0;
+    const drop=i?steps[i-1][1]-s[1]:0;
+    return(i&&drop>0?`<div class="drop">↓ ${num(drop)} left here</div>`:'')+`<div class="r"><span>${s[0]}</span><div class="t"><i style="width:${w}%"></i></div><b>${num(s[1])}<small>${pct(s[1],f.visitors)}</small></b></div>`}).join('')}</div></div>`;
+  const mx=Math.max(1,...a.daily.map(d=>d.visitors));
+  const lab=d=>{const x=new Date(d+'T00:00:00+05:30');return a.daily.length>14?x.getDate():x.toLocaleDateString('en-IN',{day:'numeric',month:'short'})};
+  const daily=`<div class="panel"><h3>Visitors per day</h3><div class="days">${a.daily.map(d=>`<div class="d" title="${d.day}: ${d.visitors} visitors (${d.newVisitors} new), ${d.views} page views, ${d.orders} orders"><span class="o">${d.orders?d.orders+'🛒':''}</span><div class="v" style="height:calc((100% - 34px) * ${(d.visitors/mx).toFixed(3)})"><div class="nw" style="height:${d.visitors?d.newVisitors/d.visitors*100:0}%"></div></div><em>${lab(d.day)}</em></div>`).join('')}</div>
+    <div class="legend"><span><i style="background:#000"></i>New visitors</span><span><i style="background:#bdbdbd"></i>Repeat visitors</span><span>🛒 Orders that day</span></div></div>`;
+  const hmx=Math.max(1,...a.hours);
+  const hours=`<div class="panel"><h3>Busiest hours (India time)</h3><div class="hrs">${a.hours.map((h,i)=>`<div title="${i}:00–${i+1}:00 · ${h} page views" style="height:${h/hmx*100}%"></div>`).join('')}</div><div class="hrl"><span>12 am</span><span>6 am</span><span>12 pm</span><span>6 pm</span><span>11 pm</span></div></div>`;
+  const grid=`<div class="grid2">
+    <div class="panel"><h3>Where visitors came from</h3>${list(a.sources,'No visits yet.')}</div>
+    <div class="panel"><h3>Most viewed pages</h3>${list(a.pages,'No page views yet.')}</div>
+    <div class="panel"><h3>Most added to cart</h3>${list(a.products,'Nothing added to cart yet.',r=>` <small style="display:inline;color:#666">· ${num(r.qty)} pack${r.qty==1?'':'s'}</small>`)}<p class="note" style="margin:8px 0 0">Number = visitors who added it.</p></div>
+    <div class="panel"><h3>Devices</h3>${list(a.devices,'No data yet.')}</div>
+    <div class="panel"><h3>Cities</h3>${list(a.cities,'City shows once the site is live on Vercel.')}</div>
+    ${hours}
+  </div>`;
+  const ab=a.unpaidCheckouts||[];
+  const abt=`<div class="panel ab" style="margin-top:12px"><h3>Started checkout but didn't pay (${ab.length})</h3>${ab.length?`<p class="note" style="margin:0 0 10px">These customers entered their details and opened payment but didn't finish. A quick call or WhatsApp can save the order.</p><div class="tw" style="border:0"><table><thead><tr><th>When</th><th>Name</th><th>Phone</th><th>Items</th><th class="n">Amount</th></tr></thead><tbody>${ab.map(c=>{const ph=String(c.phone||'').replace(/\D/g,'');return`<tr><td>${new Date(c.ts).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}</td><td>${esc(c.name||'')}</td><td>${ph?`<a href="tel:+91${ph.slice(-10)}">${esc(c.phone)}</a><small><a href="https://wa.me/91${ph.slice(-10)}" target="_blank" rel="noopener">WhatsApp</a></small>`:''}</td><td>${esc(c.items||'')}</td><td class="n">${inr(c.total)}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="empty">Nobody left at the payment step in this period.</p>'}</div>`;
+  $('#stats').innerHTML=kpis+fun+(a.daily.length>1?daily:'')+grid+abt;
+}
 if(KEY)enter();
 </script>
 </body>
