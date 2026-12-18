@@ -1,26 +1,29 @@
-/* On The Rocks – Christmas & New Year look (2026–27).
-   Christmas things (lights, ice-cube trees, baubles, Santa, 'Happy Holidays' band) show until 00:00 on 26 Dec;
-   from 26 Dec to 31 Dec the New Year look stays (countdown, gold accents, gold sparkles, New Year band).
-   Turns itself on from 1 Dec 2026 and off at midnight going into 1 Jan 2027 (India time): from New Year's Day
-   the site looks exactly as it did before. Nothing to remove by hand.
-   Adds: countdown banner on top of every page, twinkling Christmas lights under the header, gold accents,
-   a gentle gold snowfall on the first screen, an ice-cube Christmas tree (home band, Shop heading, footer),
-   two baubles hanging over the home photo, a "Christmas & New Year" tag and a season's greeting in the footer.
+/* On The Rocks – Christmas & New Year look. Repeats by itself every year (India time):
+   - 00:00 on 10 Dec: switches on (countdown banner, gold accents and sparkles, plus the Christmas things below)
+   - 00:00 on 26 Dec: Christmas things go (lights, ice-cube trees, baubles, Santa, 'Happy Holidays' band);
+     the New Year look stays (countdown, gold accents, gold sparkles, 'Ring in <next year>' band)
+   - 00:00 on 1 Jan: everything goes and the site looks exactly as it does the rest of the year
+   Nothing to switch on or remove by hand. The year in the New Year band updates itself.
    Preview another moment: add ?festive_at=2026-12-31T20:00 to any page address. */
 (function () {
   var IST = '+05:30';
-  var START = Date.parse('2026-12-01T00:00:00' + IST);
-  var NYE = Date.parse('2026-12-31T00:00:00' + IST);
-  var NEWYEAR = Date.parse('2027-01-01T00:00:00' + IST);
-  var END = NEWYEAR;   // back to the normal site at 00:00 on 1 January
-  var XMAS_END = Date.parse('2026-12-26T00:00:00' + IST);   // Christmas things (lights, trees, baubles, Santa) go away; New Year look stays
-  var isXmas = function () { return now() < XMAS_END; };
-
   var now = function () { return Date.now() + (window.__festShift || 0); };
   try {
     var q = new URLSearchParams(location.search).get('festive_at');
     if (q) { var t = Date.parse(/[zZ]|[+-]\d\d:\d\d$/.test(q) ? q : q + IST); if (!isNaN(t)) window.__festShift = t - Date.now(); }
   } catch (e) {}
+
+  // this season's year = the current year in India (the season always ends at 00:00 on 1 Jan)
+  var Y = new Date(now() + 5.5 * 3600e3).getUTCFullYear();
+  var at = function (y, md) { return Date.parse(y + '-' + md + 'T00:00:00' + IST); };
+  var START = at(Y, '12-10');                // on
+  var XMAS_END = at(Y, '12-26');             // Christmas things go away; New Year look stays
+  var NYE = at(Y, '12-31');                  // countdown target
+  var NEWYEAR = at(Y + 1, '01-01');
+  var END = NEWYEAR;                         // back to the normal site
+  var NEXT = String(Y + 1);                  // e.g. "2027" in the New Year band
+  var isXmas = function () { return now() < XMAS_END; };
+
   if (now() < START || now() >= END) return;
 
   var root = document.documentElement;
@@ -36,6 +39,7 @@
     '.fest-msg b{font-weight:800}',
     '.fest-cd{display:inline-flex;gap:6px;font-variant-numeric:tabular-nums;color:var(--gold-hi);font-weight:800;white-space:nowrap}',
     '.fest-cd span{display:inline-flex;align-items:baseline;gap:1px}',
+    '.fest-cd .fest-sec{min-width:2.4em}',
     '.fest-cd small{font-size:10px;font-weight:700;opacity:.85;margin-left:1px}',
     '.fest-go{color:#fff;font-weight:800;text-transform:uppercase;letter-spacing:.08em;font-size:11px;text-decoration:none;border:1px solid var(--gold);padding:5px 10px;white-space:nowrap}',
     '.fest-go:hover,.fest-go:focus-visible{background:var(--gold);color:#000}',
@@ -112,11 +116,9 @@
     '.fest-santa .fs-bub:after{content:"";position:absolute;right:30px;bottom:-9px;border:8px solid transparent;border-top-color:#000;border-bottom:0}',
     '.fest-santa.hi .fs-bub,.fest-santa .fs-a:hover .fs-bub,.fest-santa .fs-a:focus-visible .fs-bub{opacity:1;transform:none}',
     '.fest-santa .fs-a:focus-visible{outline:3px solid var(--gold);outline-offset:4px}',
-    '.fest-santa .fs-x{position:absolute;left:-8px;top:22px;width:24px;height:24px;border-radius:50%;border:0;background:#000;color:#fff;font:700 15px/24px var(--f,system-ui,sans-serif);text-align:center;cursor:pointer;opacity:.8;padding:0}',
-    '.fest-santa .fs-x:hover,.fest-santa .fs-x:focus-visible{opacity:1}',
     'body.open .fest-santa{opacity:0;pointer-events:none;transform:translateY(20px)}',
     '@keyframes festBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}',
-    '@media(max-width:700px){.fest-santa{width:80px;right:max(8px,env(safe-area-inset-right,0px))}.fest-santa .fs-fig{width:80px;height:103px}.fest-santa .fs-back,.fest-santa .fs-pack{left:24.6px;top:60.8px;width:30.8px}.fest-santa .fs-m{width:10px;height:10px}.fest-santa .fs-m.l{left:20px;top:74px}.fest-santa .fs-m.r{left:51px;top:72px}.fest-santa .fs-bub{right:0;font-size:11px}.fest-santa .fs-x{left:-10px;top:12px}body.hasbar .fest-santa{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}',
+    '@media(max-width:700px){.fest-santa{width:80px;right:max(8px,env(safe-area-inset-right,0px))}.fest-santa .fs-fig{width:80px;height:103px}.fest-santa .fs-back,.fest-santa .fs-pack{left:24.6px;top:60.8px;width:30.8px}.fest-santa .fs-m{width:10px;height:10px}.fest-santa .fs-m.l{left:20px;top:74px}.fest-santa .fs-m.r{left:51px;top:72px}.fest-santa .fs-bub{right:0;font-size:11px}body.hasbar .fest-santa{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}',
     '@media(prefers-reduced-motion:reduce){.fest-santa .fs-fig{animation:none}}',
     '.fest-snow{position:absolute;left:0;top:0;width:100%;pointer-events:none;z-index:45}',
     '@media(prefers-reduced-motion:reduce){.fest-snow{display:none}}'
@@ -198,24 +200,32 @@
       var fit = function () { if (spacer) spacer.style.height = banner.offsetHeight + 'px'; };
       var msg = banner.querySelector('.fest-msg'), cd = banner.querySelector('.fest-cd');
       var two = function (n) { return (n < 10 ? '0' : '') + n; };
+      var phase = '';
       var tick = function () {
         var t = now();
         if (t >= END) { clearInterval(timer); offAll(); return; }
-        if (t < NYE) {
-          msg.innerHTML = '<span class="fest-long"><b>New Year\u2019s Eve:</b> book your party ice now. Slots are filling up.</span>' +
-                          '<span class="fest-short"><b>New Year\u2019s Eve:</b> book your party ice now.</span>';
-          var s = Math.max(0, Math.floor((NYE - t) / 1000)), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
-          cd.innerHTML = (d ? '<span>' + d + '<small>d</small></span>' : '') + '<span>' + two(h) + '<small>h</small></span><span>' + two(m) + '<small>m</small></span>';
-          cd.setAttribute('aria-label', d + ' days ' + h + ' hours ' + m + ' minutes to New Year\u2019s Eve');
-          cd.hidden = false;
-        } else {
-          msg.innerHTML = '<b>It\u2019s New Year\u2019s Eve!</b> <span class="fest-long">Party ice delivered across Guwahati today.</span><span class="fest-short">Party ice, delivered today.</span>';
-          cd.hidden = true;
+        var ph = t < NYE ? 'count' : 'eve';
+        if (ph !== phase) {   // message only changes when the phase changes, so it doesn't flicker every second
+          phase = ph;
+          if (ph === 'count') {
+            msg.innerHTML = '<span class="fest-long"><b>New Year\u2019s Eve:</b> book your party ice now. Slots are filling up.</span>' +
+                            '<span class="fest-short"><b>New Year\u2019s Eve:</b> book your party ice now.</span>';
+            cd.hidden = false;
+          } else {
+            msg.innerHTML = '<b>It\u2019s New Year\u2019s Eve!</b> <span class="fest-long">Party ice delivered across Guwahati today.</span><span class="fest-short">Party ice, delivered today.</span>';
+            cd.hidden = true;
+          }
+          fit();
         }
-        fit();
+        if (ph === 'count') {
+          var s = Math.max(0, Math.floor((NYE - t) / 1000)), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60;
+          cd.innerHTML = (d ? '<span>' + d + '<small>d</small></span>' : '') + '<span>' + two(h) + '<small>h</small></span><span>' + two(m) + '<small>m</small></span><span class="fest-sec">' + two(sec) + '<small>s</small></span>';
+          if (sec === 0 || !cd.getAttribute('aria-label')) cd.setAttribute('aria-label', d + ' days ' + h + ' hours ' + m + ' minutes to New Year\u2019s Eve');
+        }
       };
+      var timer;
       tick();
-      var timer = setInterval(tick, 20000);
+      timer = setInterval(tick, 1000);
       window.addEventListener('resize', fit);
       banner.querySelector('.fest-x').addEventListener('click', function () {
         clearInterval(timer); banner.remove(); if (spacer) spacer.remove();
@@ -311,10 +321,10 @@
     if (claims && !document.querySelector('.fest-band')) {
       var band = deco(document.createElement('section'), false); band.className += ' fest-band'; band.setAttribute('aria-label', XM ? 'Happy holidays' : 'New Year\u2019s Eve');
       band.innerHTML = '<div class="fb-in">' +
-        (XM ? '<div class="fb-tree fest-xmas">' + iceTree() + '</div>' : '<div class="fb-yr" aria-hidden="true">2027</div>') + '<div>' +
+        (XM ? '<div class="fb-tree fest-xmas">' + iceTree() + '</div>' : '<div class="fb-yr" aria-hidden="true">' + NEXT + '</div>') + '<div>' +
         (XM ? '<h2>Happy Holidays <span>from On The Rocks</span></h2>' +
               '<p>Crystal-clear ice for Christmas dinners and New Year\u2019s Eve parties, delivered frozen across Guwahati. <b>New Year\u2019s Eve delivery slots are now open.</b></p>'
-            : '<h2>Ring in 2027 <span>with crystal-clear ice</span></h2>' +
+            : '<h2>Ring in ' + NEXT + ' <span>with crystal-clear ice</span></h2>' +
               '<p>Party ice for New Year\u2019s Eve, delivered frozen across Guwahati in the 1-hour slot you choose. <b>Book your 31 December slot early.</b></p>') +
         '<div class="fb-acts"><a class="p" href="/shop">Shop party ice</a><a class="s" href="#bulk">Bulk &amp; events</a></div></div></div>';
       claims.parentNode.insertBefore(band, claims.nextSibling);
@@ -329,8 +339,7 @@
     if (XM && gr && !gr.querySelector('svg')) { var span = document.createElement('span'); span.innerHTML = iceTree(); var tsvg = span.firstChild; tsvg.classList.add('fest-xmas'); gr.insertBefore(tsvg, gr.firstChild); }
 
     // Santa holding the 1 kg pack, fixed in the bottom-right corner of every page (until Christmas is over).
-    var santaHidden = false; try { santaHidden = sessionStorage.getItem('otr_santa_x') === '1'; } catch (e) {}
-    if (XM && !santaHidden && !document.querySelector('.fest-santa')) {
+    if (XM && !document.querySelector('.fest-santa')) {
       var sw = deco(document.createElement('div')); sw.className += ' fest-santa';
       var onShopPage = path === '/shop';
       sw.innerHTML =
@@ -339,13 +348,11 @@
           '<span class="fs-fig">' + SANTA_SVG +
             '<img class="fs-back" src="/img/pack.webp" alt="" aria-hidden="true">' +
             '<img class="fs-pack" src="/img/pack.webp" alt="" aria-hidden="true">' +
-            '<i class="fs-m l"></i><i class="fs-m r"></i></span></a>' +
-        '<button class="fs-x" type="button" aria-label="Hide Santa">×</button>';
+            '<i class="fs-m l"></i><i class="fs-m r"></i></span></a>';
       document.body.appendChild(sw);
       if (onShopPage) sw.querySelector('.fs-a').addEventListener('click', function (e) {
         e.preventDefault(); var t = document.querySelector('.hp') || document.querySelector('main'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
-      sw.querySelector('.fs-x').addEventListener('click', function () { sw.remove(); try { sessionStorage.setItem('otr_santa_x', '1'); } catch (e) {} });
       var greeted = false; try { greeted = sessionStorage.getItem('otr_santa_hi') === '1'; } catch (e) {}
       if (!greeted) {
         setTimeout(function () { sw.classList.add('hi'); }, 1200);

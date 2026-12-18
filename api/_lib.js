@@ -60,12 +60,14 @@ function priceCart(items) {
 // (22 = last slot 9–10 pm). The earliest slot must start at least SLOT_LEAD_MINUTES (60) from now,
 // and customers can book up to SLOT_DAYS (7) days ahead. All can be changed in Vercel.
 // SLOT_EXTRA_DATES: extra dates bookable early, beyond those 7 days, e.g. 2026-12-31 for New Year's Eve
-// (comma-separated; default 2026-12-31). Past dates are ignored, so nothing needs removing afterwards.
+// (comma-separated). If not set: every year from 10 Dec, 31 Dec opens early. Past dates are ignored.
 // ---------------------------------------------------------------------------
 const IST_MS = 5.5 * 3600e3;
 function extraDates() {
-  const raw = env('SLOT_EXTRA_DATES') !== '' ? env('SLOT_EXTRA_DATES') : '2026-12-31';
   const today = new Date(Date.now() + IST_MS).toISOString().slice(0, 10);
+  // default, every year: from 10 Dec, 31 Dec (New Year's Eve) can be booked early
+  const nye = today.slice(0, 4) + '-12-31';
+  const raw = env('SLOT_EXTRA_DATES') !== '' ? env('SLOT_EXTRA_DATES') : (today >= today.slice(0, 4) + '-12-10' ? nye : '');
   return String(raw).split(',').map(s => s.trim()).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= today).slice(0, 10);
 }
 function slotRules() {
