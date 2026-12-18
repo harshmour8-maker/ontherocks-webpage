@@ -59,12 +59,19 @@ function priceCart(items) {
 // Delivery slots (India time). 1-hour slots from DELIVERY_START_HOUR (10 = 10 am) to DELIVERY_END_HOUR
 // (22 = last slot 9–10 pm). The earliest slot must start at least SLOT_LEAD_MINUTES (60) from now,
 // and customers can book up to SLOT_DAYS (7) days ahead. All can be changed in Vercel.
+// SLOT_EXTRA_DATES: extra dates bookable early, beyond those 7 days, e.g. 2026-12-31 for New Year's Eve
+// (comma-separated; default 2026-12-31). Past dates are ignored, so nothing needs removing afterwards.
 // ---------------------------------------------------------------------------
 const IST_MS = 5.5 * 3600e3;
+function extraDates() {
+  const raw = env('SLOT_EXTRA_DATES') !== '' ? env('SLOT_EXTRA_DATES') : '2026-12-31';
+  const today = new Date(Date.now() + IST_MS).toISOString().slice(0, 10);
+  return String(raw).split(',').map(s => s.trim()).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= today).slice(0, 10);
+}
 function slotRules() {
   const n = (k, d, min, max) => { const v = Number(env(k)); return env(k) !== '' && Number.isInteger(v) && v >= min && v <= max ? v : d; };
   const startHour = n('DELIVERY_START_HOUR', 10, 0, 23);
-  return { startHour, endHour: Math.max(startHour + 1, n('DELIVERY_END_HOUR', 22, 1, 24)), leadMinutes: n('SLOT_LEAD_MINUTES', 60, 0, 1440), days: n('SLOT_DAYS', 7, 1, 30) };
+  return { startHour, endHour: Math.max(startHour + 1, n('DELIVERY_END_HOUR', 22, 1, 24)), leadMinutes: n('SLOT_LEAD_MINUTES', 60, 0, 1440), days: n('SLOT_DAYS', 7, 1, 30), extraDates: extraDates() };
 }
 const hourText = h => { const x = h % 24; return `${x % 12 || 12} ${x < 12 ? 'am' : 'pm'}`; };
 function slotLabel(startMs, hour) {
@@ -81,7 +88,7 @@ function checkSlot(slot) {
   const start = Date.UTC(+m[1], +m[2] - 1, +m[3], hour) - IST_MS;
   const now = Date.now();
   if (start < now + (r.leadMinutes - 5) * 60e3) throw new HttpError(400, 'That delivery time is no longer available. Please choose a later slot.');
-  if (start > now + (r.days + 1) * 86400e3) throw new HttpError(400, `Please choose a delivery date within the next ${r.days} days.`);
+  if (start > now + (r.days + 1) * 86400e3 && !r.extraDates.includes(`${m[1]}-${m[2]}-${m[3]}`)) throw new HttpError(400, `Please choose a delivery date within the next ${r.days} days.`);
   return { label: slotLabel(start, hour), start: new Date(start).toISOString() };
 }
 

@@ -485,6 +485,11 @@ function slotDays(){
     for(let h=SLOTR.startHour;h<SLOTR.endHour;h++)if(slotStartMs(ymd,h)>=soonest)hours.push(h);
     if(hours.length)out.push({ymd,hours,rel:i});
   }
+  /* extra dates open early (e.g. New Year's Eve), beyond the normal window */
+  (SLOTR.extraDates||[]).forEach(ymd=>{if(out.some(d=>d.ymd===ymd))return;const hours=[];
+    for(let h=SLOTR.startHour;h<SLOTR.endHour;h++)if(slotStartMs(ymd,h)>=soonest)hours.push(h);
+    if(hours.length)out.push({ymd,hours,rel:Math.round((slotStartMs(ymd,12)-slotStartMs(ymdIST(now),12))/864e5),extra:1})});
+  out.sort((a,b)=>a.ymd<b.ymd?-1:1);
   return out;
 }
 let SLOTGONE=false,SLOTOPEN=true,DAYKEY='',HOURKEY='';
@@ -497,7 +502,8 @@ function drawSlots(){
   if(!days.some(d=>d.ymd===SLOTDAY))SLOTDAY=SLOT?SLOT.date:days[0].ymd;
   const dk=days.map(d=>d.ymd+d.rel).join();
   if(dk!==DAYKEY){DAYKEY=dk;dsel.innerHTML=days.map(d=>{const ms=slotStartMs(d.ymd,12);const top=d.rel===0?'Today':d.rel===1?'Tomorrow':dayFmt(ms,{weekday:'long'});
-    return `<option value="${d.ymd}">${top}, ${dayFmt(ms,{day:'numeric',month:'short'})}</option>`}).join('')}
+    const nye=/-12-31$/.test(d.ymd)?' (New Year\u2019s Eve)':'';
+    return `<option value="${d.ymd}">${top}, ${dayFmt(ms,{day:'numeric',month:'short'})}${nye}</option>`}).join('')}
   dsel.value=SLOTDAY;
   const day=days.find(d=>d.ymd===SLOTDAY),hk=SLOTDAY+':'+day.hours.join();
   if(hk!==HOURKEY){HOURKEY=hk;tsel.innerHTML='<option value="">Select a time</option>'+day.hours.map(hh=>`<option value="${hh}">${slotText(hh)}</option>`).join('')}

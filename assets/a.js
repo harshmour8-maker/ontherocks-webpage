@@ -18,8 +18,8 @@
     var send=function(t,d){try{
       var b={t:t,v:vid,s:sid};for(var k in d)b[k]=d[k];
       var body=JSON.stringify(b);ls.setItem('otr_last',String(Date.now()));
-      if(navigator.sendBeacon&&navigator.sendBeacon('/api/track',new Blob([body],{type:'text/plain'})))return;
-      fetch('/api/track',{method:'POST',body:body,keepalive:true,headers:{'Content-Type':'text/plain'}}).catch(noop);
+      if(navigator.sendBeacon&&navigator.sendBeacon('/api/collect-v',new Blob([body],{type:'text/plain'})))return;
+      fetch('/api/collect-v',{method:'POST',body:body,keepalive:true,headers:{'Content-Type':'text/plain'}}).catch(noop);
     }catch(e){}};
     window.otrTrack=send;
     var q=new URLSearchParams(location.search);
