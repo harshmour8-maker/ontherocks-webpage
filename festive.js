@@ -1,26 +1,29 @@
-/* On The Rocks – Christmas & New Year look (2026–27).
-   Christmas things (lights, ice-cube trees, baubles, Santa, 'Happy Holidays' band) show until 00:00 on 26 Dec;
-   from 26 Dec to 31 Dec the New Year look stays (countdown, gold accents, gold sparkles, New Year band).
-   Turns itself on from 1 Dec 2026 and off at midnight going into 1 Jan 2027 (India time): from New Year's Day
-   the site looks exactly as it did before. Nothing to remove by hand.
-   Adds: countdown banner on top of every page, twinkling Christmas lights under the header, gold accents,
-   a gentle gold snowfall on the first screen, an ice-cube Christmas tree (home band, Shop heading, footer),
-   two baubles hanging over the home photo, a "Christmas & New Year" tag and a season's greeting in the footer.
+/* On The Rocks – Christmas & New Year look. Repeats by itself every year (India time):
+   - 00:00 on 10 Dec: switches on (countdown banner, gold accents and sparkles, plus the Christmas things below)
+   - 00:00 on 26 Dec: Christmas things go (lights, ice-cube trees, baubles, Santa, 'Happy Holidays' band);
+     the New Year look stays (countdown, gold accents, gold sparkles, 'Ring in <next year>' band)
+   - 00:00 on 1 Jan: everything goes and the site looks exactly as it does the rest of the year
+   Nothing to switch on or remove by hand. The year in the New Year band updates itself.
    Preview another moment: add ?festive_at=2026-12-31T20:00 to any page address. */
 (function () {
   var IST = '+05:30';
-  var START = Date.parse('2026-12-01T00:00:00' + IST);
-  var NYE = Date.parse('2026-12-31T00:00:00' + IST);
-  var NEWYEAR = Date.parse('2027-01-01T00:00:00' + IST);
-  var END = NEWYEAR;   // back to the normal site at 00:00 on 1 January
-  var XMAS_END = Date.parse('2026-12-26T00:00:00' + IST);   // Christmas things (lights, trees, baubles, Santa) go away; New Year look stays
-  var isXmas = function () { return now() < XMAS_END; };
-
   var now = function () { return Date.now() + (window.__festShift || 0); };
   try {
     var q = new URLSearchParams(location.search).get('festive_at');
     if (q) { var t = Date.parse(/[zZ]|[+-]\d\d:\d\d$/.test(q) ? q : q + IST); if (!isNaN(t)) window.__festShift = t - Date.now(); }
   } catch (e) {}
+
+  // this season's year = the current year in India (the season always ends at 00:00 on 1 Jan)
+  var Y = new Date(now() + 5.5 * 3600e3).getUTCFullYear();
+  var at = function (y, md) { return Date.parse(y + '-' + md + 'T00:00:00' + IST); };
+  var START = at(Y, '12-10');                // on
+  var XMAS_END = at(Y, '12-26');             // Christmas things go away; New Year look stays
+  var NYE = at(Y, '12-31');                  // countdown target
+  var NEWYEAR = at(Y + 1, '01-01');
+  var END = NEWYEAR;                         // back to the normal site
+  var NEXT = String(Y + 1);                  // e.g. "2027" in the New Year band
+  var isXmas = function () { return now() < XMAS_END; };
+
   if (now() < START || now() >= END) return;
 
   var root = document.documentElement;
@@ -318,10 +321,10 @@
     if (claims && !document.querySelector('.fest-band')) {
       var band = deco(document.createElement('section'), false); band.className += ' fest-band'; band.setAttribute('aria-label', XM ? 'Happy holidays' : 'New Year\u2019s Eve');
       band.innerHTML = '<div class="fb-in">' +
-        (XM ? '<div class="fb-tree fest-xmas">' + iceTree() + '</div>' : '<div class="fb-yr" aria-hidden="true">2027</div>') + '<div>' +
+        (XM ? '<div class="fb-tree fest-xmas">' + iceTree() + '</div>' : '<div class="fb-yr" aria-hidden="true">' + NEXT + '</div>') + '<div>' +
         (XM ? '<h2>Happy Holidays <span>from On The Rocks</span></h2>' +
               '<p>Crystal-clear ice for Christmas dinners and New Year\u2019s Eve parties, delivered frozen across Guwahati. <b>New Year\u2019s Eve delivery slots are now open.</b></p>'
-            : '<h2>Ring in 2027 <span>with crystal-clear ice</span></h2>' +
+            : '<h2>Ring in ' + NEXT + ' <span>with crystal-clear ice</span></h2>' +
               '<p>Party ice for New Year\u2019s Eve, delivered frozen across Guwahati in the 1-hour slot you choose. <b>Book your 31 December slot early.</b></p>') +
         '<div class="fb-acts"><a class="p" href="/shop">Shop party ice</a><a class="s" href="#bulk">Bulk &amp; events</a></div></div></div>';
       claims.parentNode.insertBefore(band, claims.nextSibling);
